@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Inventaire véhicule GFCI</title>
+<meta name="claude:search" content="Application mobile de fiche inventaire et mouvements de matériels pour quatre véhicules de sapeurs-pompiers. On choisit un véhicule, on coche l'armement, on note le matériel emprunté dans le chalet, on note les kilomètres et le carburant, on marque les dégâts sur le schéma, on ajoute des photos de la carrosserie et du problème, on signe, puis on envoie la fiche du jour par mail. Fond blanc, bandeau à chevrons rouges et jaunes. Checklist, état des lieux véhicule.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17130f);--ink:light-dark(#1b1614,#f6efe8);--soft:light-dark(#6a5f59,#b9aca2);--line:light-dark(#d9d2cc,#453c35);--field:light-dark(#fff,#241e19);
+--red:#c4161c;--redt:light-dark(#b01217,#ff8a80);--yel:#ffe100;--grn:#b3e59f;--ok:#1f7a3a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:12px}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;line-height:1.05;margin:0}
+.wrap{max-width:760px;margin:auto;padding-inline:16px}
+header{background:var(--red);color:#fff}
+header .wrap{padding-block:20px 18px}
+header h1{font-size:clamp(34px,8vw,48px);font-weight:700}
+header p{margin:6px 0 0}
+.chev{height:26px;background:repeating-linear-gradient(120deg,var(--red) 0 26px,var(--yel) 26px 52px)}
+button,.btn{font:600 16px/1.2 Barlow,sans-serif;min-height:46px;padding:10px 16px;border:2px solid var(--line);border-radius:6px;background:var(--field);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+:focus-visible{outline:3px solid #1a73e8;outline-offset:2px}
+.main{background:var(--red);border-color:var(--red);color:#fff}
+header button{background:none;border-color:#fff9;color:#fff;min-height:44px;margin-bottom:14px}
+#list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;padding-block:22px}
+#list button{display:grid;grid-template-rows:150px auto;padding:0;overflow:hidden;text-align:left;border-color:var(--ink);align-items:stretch;justify-content:stretch}
+#list .pic{background:#fff;display:grid;place-items:center;padding:12px;color:#6a5f59}
+#list img{max-width:100%;max-height:126px}
+#list .cap{background:var(--yel);color:#1b1614;padding:10px 14px}
+#list b{display:block;font:700 27px/1.05 "Barlow Condensed",sans-serif}
+#list .cap span{font-weight:500}
+section{margin-top:26px}
+section>h2{font-size:25px;font-weight:700;color:#1b1614;background:var(--yel);padding:9px 14px;margin-inline:-16px}
+section.g>h2{background:var(--grn)}
+.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:9px 0;border-bottom:1px solid var(--line)}
+.row>span,.row>input{flex:1 1 170px}
+.yn{display:flex;flex:none}
+.yn button{min-width:64px;border-radius:0;padding:8px}
+.yn button:first-child{border-radius:6px 0 0 6px}.yn button:last-child{border-radius:0 6px 6px 0;border-left:0}
+.yn .good[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
+.yn .bad[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.qty{display:flex;align-items:center;flex:none}
+.qty button{width:46px;padding:0;font-size:22px}
+.qty output{width:44px;text-align:center;font:700 24px "Barlow Condensed",sans-serif;color:var(--soft)}
+.row.on{background:color-mix(in srgb,var(--grn) 28%,transparent);margin-inline:-16px;padding-inline:16px}.row.on output{color:var(--ink)}
+label{display:block;font-weight:600;margin-top:14px}
+input,textarea{width:100%;font:500 16px/1.4 Barlow,sans-serif;color:var(--ink);background:var(--field);border:2px solid var(--line);border-radius:6px;padding:10px 12px;min-height:46px;margin-top:4px}
+.row input{margin:0}
+textarea{min-height:92px;resize:vertical;display:block}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+.hint{color:var(--soft);font-size:15px;margin:10px 0}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.tools [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.views figure{margin:0;background:#fff;color:#1b1614;border:2px solid var(--line);border-radius:6px;padding:8px}
+.views .w{grid-column:1/-1}
+.views figcaption{font-size:14px;font-weight:600;margin-bottom:6px}
+.pad{position:relative;cursor:crosshair;touch-action:manipulation;max-width:560px;margin:auto}
+.views :not(.w)>.pad{max-width:230px}
+.pad img{display:block;width:100%;height:auto}
+.mk{position:absolute;transform:translate(-50%,-50%);font:700 28px/1 Arial,sans-serif;color:#d0021b;text-shadow:0 0 3px #fff,0 0 3px #fff;pointer-events:none}
+.crew{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:4px 16px}
+.yn [data-yn^="p:"].bad[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.yn.one button{border-left:2px solid var(--line)!important;border-radius:6px!important;min-width:128px}
+.yn.one [aria-pressed=true]{border-color:var(--ok)!important}
+small{color:var(--soft);font-size:14px}
+input.phi{position:absolute;width:1px;height:1px;min-height:0;opacity:0;padding:0}
+label:has(+.phi:focus-visible){outline:3px solid #1a73e8;outline-offset:2px}
+label.btn{display:inline-flex}
+.phs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px}
+.phs figure{margin:0}.phs img{width:100%;display:block;border-radius:6px;margin-bottom:6px}
+.fuel{flex:1 1 300px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.fuel div{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));border:3px solid var(--ink)}
+.fuel div button{border:0;border-left:1px solid var(--line);border-radius:0;padding:0;font-size:20px;color:var(--redt)}
+.fuel div button:first-child{border-left:0}.fuel div button:nth-child(5){border-left:3px solid var(--ink)}
+.fuel div .full{background:#b3e59f}
+.fuel>[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
+.fuel output{grid-column:1/-1;font-weight:600}
+canvas{display:block;width:100%;height:110px;background:#fff;border:2px dashed #a79c94;border-radius:6px;touch-action:none;margin-top:8px}
+.crew button{min-height:44px;border:0;padding:4px;background:none;color:var(--redt);text-decoration:underline}
+#send{padding-bottom:50px}
+#miss{border:2px solid var(--redt);border-radius:6px;padding:12px 16px;margin-top:14px}
+#miss ul{margin:6px 0 0;padding-left:20px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:500 15px/1.5 Barlow,sans-serif;border:2px solid var(--line);border-radius:6px;padding:14px;margin:14px 0}
+.big{width:100%;min-height:58px;font-size:19px;margin-top:16px}
+details{margin-top:16px;border-top:1px solid var(--line)}summary{padding:13px 0;font-weight:600;cursor:pointer}
+#msg{font-weight:600;min-height:24px;margin:12px 0}
+</style></head><body>
+<header><div class="wrap"><button id="back" hidden>Tous les véhicules</button><h1 id="title">Inventaire véhicule GFCI</h1><p id="sub">Fiche à renseigner pour toute action citoyenne. Choisissez votre véhicule.</p></div><div class="chev"></div></header>
+<main class="wrap"><div id="list"></div><form id="form" hidden autocomplete="on"></form></main>
+<script src="schemas.js"></script>
+<script src="jspdf.umd.min.js" defer></script>
+<script>
+{
+/* ====== À AJUSTER : contenu de chaque véhicule ====== */
+const PATRICIA=['delinmel50','gmail.com'].join('@');   // TEST : à remplacer par l'adresse de Patricia
+const SERVICE='';   // adresse du service d'envoi automatique (service-envoi.gs) ; vide = envoi par la messagerie du téléphone
+const EN_LIGNE='https://inventaire-vehicule-gfci.github.io/';
+const EN_PLUS=['Mel.DELIN','sdis06.fr'].join('@');   // TEST : adresse en plus, mettre '' pour la retirer
+const CABINE_COMPLETE=['Renseignement carnet de bord','Complément en carburant','Nettoyage extérieur véhicule','Nettoyage cellule arrière','Nettoyage cabine'];
+const NOTE_STOCK='Si complément à faire de la caisse avec le stock tampon, notifier sur le tableau de consignes blanc dans le chalet.';
+// roles:['cond'] = une seule personne à bord, signature facultative
+const VEHICULES={
+  clio:{nom:'Clio',info:'Véhicule léger C099',macaron:'C099',armement:[],roles:['cond'],jauge:true},
+  kangoo:{nom:'Kangoo',info:'Véhicule léger C283',macaron:'C283',armement:[],roles:['cond'],jauge:true},
+  vtu:{nom:'VTU C342',info:'Renault Master',macaron:'C342',
+    armement:['Simulateur incendie (rangé et sanglé)','Panneaux / portes simulateur incendie','Rangement caisses simulateur incendie','Rangement caisse vestimentaires SP','Rangement dossards ARI','Inventaire au retour des matériels','Vérification de la caisse 1er secours','Vérification du DSA'],
+    fait:['Inventaire au retour des matériels'],   // une seule case « Fait »
+    jauge:true,cabine:CABINE_COMPLETE},
+  vehicule4:{nom:'VTU C085',info:'Renault Master',macaron:'C085',
+    armement:["Présence de l'ensemble des agrès du parcours",'Présence caisse bleue rangement petit matériel','Présence de 2 poids de 10 kg','Présence mannequins','Présence oriflamme avec son pied','Inventaire caisse logistique','Vérification de la caisse 1er secours','Vérification du DSA + électrodes'],
+    notes:{'Inventaire caisse logistique':NOTE_STOCK,'Vérification de la caisse 1er secours':NOTE_STOCK},
+    divers:['Présence 1 extincteur au CO2 (Eurofeu)','Présence 3 chasubles','Présence 1 balai','Présence 1 triangle signalisation'],   // remplace la partie « chalet »
+    jauge:true,cabine:CABINE_COMPLETE}
+};
+/* ==================================================================== */
+SCHEMAS.vehicule4=SCHEMAS.vtu;   // même modèle
+const CABINE=['Renseignement carnet de bord','Complément en carburant'];
+const VUES={face:'Vue de face',arr:'Vue arrière',cond:'Côté conducteur',chef:"Côté chef d'agrès"};
+const ROLES={chef:"Chef d'agrès",cond:'Conducteur',equ:'Équipier'};
+const PB={pbArm:['Problème matériel rencontré (armement)','Quel est le problème ?'],pbMat:['Problème matériel rencontré','Quel est le problème ?'],pbCar:['Problème carrosserie constaté','Quel est le problème ? (à montrer aussi sur le schéma)'],pbTec:['Problème technique constaté','Quel est le problème ?']};
+const isFait=a=>!!V.fait?.includes(a),cabine=()=>V.cabine||CABINE,roles=()=>Object.entries(ROLES).filter(([k])=>!V.roles||V.roles.includes(k));
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const store={get(k){try{return JSON.parse(localStorage.getItem('inv-'+k))}catch{return null}},set(k,v){try{localStorage.setItem('inv-'+k,JSON.stringify(v));return true}catch{return false}},del(k){try{localStorage.removeItem('inv-'+k)}catch{}}};
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const me=store.get('moi')||{};
+let id=null,V,S,tool='X';
+const blank=()=>({by:'',jour:today(),envoye:0,to:'',pat:PATRICIA,plus:EN_PLUS,patDef:PATRICIA+'|'+EN_PLUS,nb:'',kmD:'',kmR:'',macaron:me['mac-'+id]||V.macaron||'',date:'',action:'',yn:{},car:[],photos:[],fuel:null,txt:{},marks:[],desc:'',obs:'',crew:{},sig:{}});
+const jour=()=>S.date||today(),frDate=()=>jour().split('-').reverse().join('/');
+// Une fiche envoyée, ou commencée un autre jour, laisse la place à une fiche vide ; la précédente reste récupérable
+const finie=g=>!!g&&(!!g.envoye||g.jour!==today());
+function ranger(){const g=store.get('fiche-'+id);if(!finie(g))return;store.del('fiche-'+id);store.set('prec-'+id,g)}
+function envoyee(){S.envoye=Date.now();save()}
+function reprendre(){const p=store.get('prec-'+id);if(!p)return;store.del('prec-'+id);p.date||=p.jour||'';p.jour=today();p.envoye=0;store.set('fiche-'+id,p);go()}
+function save(){let ok=store.set('fiche-'+id,S);if(!ok&&store.get('prec-'+id)){store.del('prec-'+id);ok=store.set('fiche-'+id,S)}delete me.by;delete me.to;delete me.pat;me['mac-'+id]=S.macaron;store.set('moi',me);return ok}
+window.claude?.hot?.snapshot?.(()=>({id,S:{...S,car:[],photos:[]}}));
+
+$('list').innerHTML=Object.entries(VEHICULES).map(([k,v])=>`<button type="button" data-v="${k}"><span class="pic">${SCHEMAS[k]?`<img alt="" src="${SCHEMAS[k].cond.src}">`:'Schéma à ajouter'}</span><span class="cap"><b>${v.nom}</b><span>${v.info}</span></span></button>`).join('');
+
+const PHOTOS={car:{max:3,alt:'de la carrosserie'},photos:{max:4,alt:'du problème'}};
+const photoBloc=(k,l)=>`<label class="btn" for="ph-${k}" id="phl-${k}">${l}</label><input type="file" class="phi" id="ph-${k}" data-list="${k}" accept="image/*" multiple><div class="phs" id="phs-${k}"></div>`;
+const yn=(k,l,bad,note)=>`<div class="row"><span>${l}${note?`<br><small>${note}</small>`:''}</span><div class="yn" role="group" aria-label="${esc(l)}">${['oui','non'].map(x=>`<button type="button" data-yn="${esc(k)}" data-x="${x}" class="${(x=='oui')!=!!bad?'good':'bad'}">${x.toUpperCase()}</button>`).join('')}</div></div>`;
+const fait=(k,l)=>`<div class="row"><span>${l}</span><div class="yn one"><button type="button" data-yn="${esc(k)}" data-x="fait" class="good">Fait</button></div></div>`;
+const jauge=()=>V.jauge?`<div class="row"><span>Niveau carburant<br><small>Touchez la première case qui manque : un X se met jusqu'au bout.</small></span><div class="fuel"><div role="group" aria-label="Niveau carburant en huitièmes">${[1,2,3,4,5,6,7,8].map(i=>`<button type="button" data-fuel="${i}" aria-label="Case ${i} sur 8"></button>`).join('')}</div><button type="button" data-fuel="9">Plein</button><output id="fuelt"></output></div></div>`:'';
+const kms=()=>`<div class="two">${field('kmD','Kilomètres au départ','text','inputmode="numeric"')}${field('kmR','Kilomètres au retour','text','inputmode="numeric"')}</div><p class="hint" id="kmt"></p>`;
+const pb=k=>yn(k,PB[k][0],1)+`<div data-if="${k}"><label for="t-${k}">${PB[k][1]}</label><textarea id="t-${k}" data-txt="${k}"></textarea></div>`;
+const field=(k,l,t='text',a='')=>`<div><label for="f-${k}">${l}</label><input id="f-${k}" type="${t}" data-f="${k}" ${a}></div>`;
+
+function draw(){
+  const sch=SCHEMAS[id];
+  $('form').innerHTML=`
+  <div id="prec" hidden><p class="hint" id="precq"></p><div class="tools"><button type="button" id="reprend">Reprendre cette fiche</button></div></div>
+  <div class="two">${field('macaron','Véhicule (macaron)')}${field('date','Date','date')}</div>
+  ${field('by','Fiche remplie par (nom, prénom)','text','autocomplete="name"')}
+  ${field('action',"Nom de l'action réalisée")}
+  ${field('nb','Nombre de personnes sensibilisées','text','inputmode="numeric"')}
+  <p class="hint">La saisie est gardée sur ce téléphone pour la journée. Après l'envoi, ou le lendemain, la fiche redevient vide.</p>
+  ${V.armement.length?`<section><h2>Armement permanent du ${V.nom}</h2>${V.armement.map(a=>(isFait(a)?fait:yn)('a:'+a,a,0,V.notes?.[a])).join('')}${pb('pbArm')}</section>`:''}
+  <section class="g">${V.divers?`<h2>Divers</h2>${V.divers.map(a=>yn('d:'+a,a)).join('')}`:`<h2>Matériel emprunté dans le chalet pour l'action</h2>
+  <label for="t-chalet">Qu'avez-vous pris ?</label><textarea id="t-chalet" data-txt="chalet" placeholder="Matériel et nombre, ou Rien"></textarea>`}${pb('pbMat')}</section>
+  <section><h2>Cabine de conduite</h2>${cabine().map((a,i)=>yn('c:'+a,a)+(i?'':kms()+jauge())).join('')}${pb('pbCar')}${photoBloc('car','Ajouter une photo de la carrosserie')}${sch?`<div class="tools"><button type="button" data-tool="X">X choc / casse</button><button type="button" data-tool="O">O rayure / éraflure</button><button type="button" id="undo">Annuler le dernier</button></div>
+  <p class="hint">Choisissez X ou O, puis touchez l'endroit abîmé. Touchez une marque pour l'enlever.</p>
+  <div class="views">${Object.entries(VUES).map(([k,l])=>`<figure class="${k=='cond'||k=='chef'?'w':''}"><figcaption>${l}</figcaption><div class="pad" data-view="${k}"><img alt="Schéma ${V.nom}, ${l.toLowerCase()}" src="${sch[k].src}" width="${sch[k].w}" height="${sch[k].h}"></div></figure>`).join('')}</div>`:'<p class="hint">Pas encore de schéma pour ce véhicule : décrivez les dégâts ci-dessous.</p>'}${pb('pbTec')}
+  ${photoBloc('photos','Ajouter une photo du problème')}
+
+    <label for="f-desc">Description du problème (en détails)</label><textarea id="f-desc" data-f="desc"></textarea>
+  <label for="f-obs">Observations</label><textarea id="f-obs" data-f="obs"></textarea></section>
+  <section><h2>${V.roles?'Conducteur':'Intervenants'}</h2>${V.roles?'<p class="hint">Signature facultative.</p>':''}<div class="crew">${roles().map(([k,l])=>`<div><label for="c-${k}">${l}</label><input id="c-${k}" data-crew="${k}" placeholder="${V.roles?'Si différent du nom en haut de la fiche':'Nom'}"><canvas data-sig="${k}" aria-label="Signature ${l}"></canvas><button type="button" data-clr="${k}">Effacer la signature</button></div>`).join('')}</div></section>
+  <section id="send"><h2>Envoyer à Patricia et au responsable de l'action</h2>${field('pat','Adresse mail de Patricia','email','autocomplete="off" inputmode="email" placeholder="Adresse de Patricia"')}${field('plus','Adresse mail en plus (facultatif)','email','autocomplete="off" inputmode="email"')}${field('to',"Adresse mail du responsable de l'action",'email','autocomplete="off" inputmode="email" placeholder="À remplir par l\'animateur"')}
+  <div class="tools"><button type="button" class="main" id="check">Vérifier la fiche du jour</button></div>
+  <div id="review" hidden><div id="miss"></div><details><summary>Relire la fiche</summary><pre id="txt"></pre></details>
+  ${direct?`<div id="auto"><label for="code">Code d'accès des animateurs</label><input id="code" type="password" autocomplete="off" placeholder="Demandé une seule fois sur ce téléphone">
+  <button type="button" id="envoi" class="main big">Envoyer la fiche</button><p class="hint">Part directement, avec les images, à <b class="toshow"></b>.</p></div>`:''}
+  <div id="avec">${direct?'':`<button type="button" id="share" class="main big">Envoyer la fiche</button><p class="hint">Choisissez votre messagerie, puis <b>collez les adresses</b> dans « À » : elles sont déjà copiées. Le texte et les images sont joints.</p>`}</div>
+  ${window.claude?`<a class="btn main big" href="${EN_LIGNE}#${id}">Ouvrir la vraie application</a><p class="hint">Vous êtes dans la version de test de Claude, qui ne peut pas envoyer avec les images. Le bouton « Envoyer la fiche » est dans la vraie application ; la fiche sera à remplir là-bas.</p>`:''}
+  <details id="autres"><summary>Un problème ? Autres façons d'envoyer</summary>
+  <div class="tools"><a class="btn" id="mail">Mail sans images</a>${direct?'<button type="button" id="share">Passer par ma messagerie</button>':''}<button type="button" id="pdf">Enregistrer le PDF</button><button type="button" id="copy">Copier le texte</button><button type="button" id="copyto">Copier les adresses</button><button type="button" id="copyobj">Copier l'objet</button></div>
+  <p class="hint">Adresses : <b class="toshow"></b></p></details></div>
+  <p id="msg" role="status"></p>
+  <div class="tools"><button type="button" id="new">Vider et commencer une nouvelle fiche</button><button type="button" id="newok" class="main" hidden>Confirmer : tout effacer</button></div></section>`;
+  fill();$('form').querySelectorAll('canvas').forEach(pen);
+}
+function fill(){
+  const F=$('form');
+  F.querySelectorAll('[data-f]').forEach(e=>e.value=e.dataset.f=='date'?jour():S[e.dataset.f]);
+  F.querySelectorAll('[data-txt]').forEach(e=>e.value=S.txt[e.dataset.txt]||'');
+  F.querySelectorAll('[data-crew]').forEach(e=>e.value=S.crew[e.dataset.crew]||'');
+  paint();photos();
+}
+function paint(){
+  const F=$('form');
+  F.querySelectorAll('[data-yn]').forEach(b=>b.setAttribute('aria-pressed',S.yn[b.dataset.yn]==b.dataset.x));
+  F.querySelectorAll('[data-if]').forEach(d=>d.hidden=S.yn[d.dataset.if]!='oui');
+  F.querySelectorAll('[data-fuel]').forEach(b=>{const i=+b.dataset.fuel;if(i<9){b.textContent=S.fuel!=null&&i>S.fuel?'X':'';b.classList.toggle('full',S.fuel!=null&&i<=S.fuel)}else b.setAttribute('aria-pressed',S.fuel==8)});
+  kmPaint();
+  if($('fuelt'))$('fuelt').textContent=fuelT();
+  F.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool==tool));
+  F.querySelectorAll('.pad').forEach(p=>{p.querySelectorAll('.mk').forEach(m=>m.remove());S.marks.filter(m=>m.v==p.dataset.view).forEach(m=>{const s=document.createElement('span');s.className='mk';s.textContent=m.t;s.style.left=m.x*100+'%';s.style.top=m.y*100+'%';p.append(s)})});
+}
+const num=v=>{const n=String(v).replace(/[\s.]/g,'');return /^\d+$/.test(n)?+n:null};
+const kmT=v=>num(v)==null?(v.trim()||'À COMPLÉTER'):String(num(v)).replace(/\B(?=(\d{3})+$)/g,' ')+' km';
+const kmFait=()=>{const a=num(S.kmD),b=num(S.kmR);return a==null||b==null?null:b-a};
+function kmPaint(){const k=kmFait();$('kmt').textContent=k==null?'':k<0?'Le retour est plus petit que le départ : vérifiez les kilomètres.':k+' km parcourus'}
+function photos(){for(const k in PHOTOS){$('phs-'+k).innerHTML=S[k].map((x,i)=>`<figure><img alt="Photo ${i+1} ${PHOTOS[k].alt}" src="${esc(x)}"><button type="button" data-ph="${i}" data-list="${k}">Retirer</button></figure>`).join('');$('phl-'+k).hidden=S[k].length>=PHOTOS[k].max}}
+const reduire=f=>new Promise((ok,ko)=>{const u=URL.createObjectURL(f),im=new Image;im.onerror=ko;im.onload=()=>{const z=Math.min(1,1100/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*z;c.height=im.height*z;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.65))};im.src=u});
+function changed(){envoiId='';const ok=save();$('review').hidden=true;$('msg').textContent=ok?'':"Ce téléphone ne peut pas garder la saisie (mémoire pleine ou bloquée). Envoyez la fiche avant de fermer la page, ou retirez des photos."}
+function pen(c){
+  const k=c.dataset.sig,r=devicePixelRatio||1;c.width=c.clientWidth*r;c.height=c.clientHeight*r;
+  const g=c.getContext('2d');g.lineWidth=2.4*r;g.lineCap=g.lineJoin='round';g.strokeStyle='#14213d';
+  if(S.sig[k]){const im=new Image;im.onload=()=>{const f=Math.min(c.width/im.width,c.height/im.height);g.drawImage(im,0,0,im.width*f,im.height*f)};im.src=S.sig[k]}
+  let on=0;const at=e=>{const b=c.getBoundingClientRect();return[(e.clientX-b.left)*r,(e.clientY-b.top)*r]};
+  c.onpointerdown=e=>{e.preventDefault();on=1;c.setPointerCapture(e.pointerId);const[x,y]=at(e);g.beginPath();g.moveTo(x,y);g.lineTo(x+.1,y);g.stroke()};
+  c.onpointermove=e=>{if(on){g.lineTo(...at(e));g.stroke()}};
+  c.onpointerup=c.onpointercancel=()=>{if(on){on=0;S.sig[k]=c.toDataURL('image/png');changed()}};
+}
+const fuelT=()=>S.fuel==null?'À COMPLÉTER':S.fuel==8?'8/8 (plein)':`${S.fuel}/8 (manque ${8-S.fuel}/8)`;
+const pbs=()=>V.problemes||Object.keys(PB).filter(k=>k!='pbArm'||V.armement.length);
+function missing(){
+  const m=[];
+  if(!S.by.trim())m.push('Nom de la personne qui remplit la fiche');
+  if(!S.macaron.trim())m.push('Macaron du véhicule');
+  if(!S.action.trim())m.push("Nom de l'action");
+  if(!mailOk(S.pat))m.push('Adresse mail de Patricia valide');if(S.plus.trim()&&!mailOk(S.plus))m.push('Adresse mail en plus : à corriger');if(!mailOk(S.to))m.push("Adresse mail du responsable de l'action valide");
+  V.armement.filter(isFait).forEach(a=>S.yn['a:'+a]||m.push(a+' : à cocher une fois fait'));if(num(S.nb)==null)m.push('Nombre de personnes sensibilisées');if(num(S.kmD)==null)m.push('Kilomètres au départ');if(num(S.kmR)==null)m.push('Kilomètres au retour');if(kmFait()<0)m.push('Kilomètres : le retour est plus petit que le départ');if(V.jauge&&S.fuel==null)m.push('Niveau carburant');
+  [...V.armement.filter(a=>!isFait(a)).map(a=>['a:'+a,a]),...(V.divers||[]).map(a=>['d:'+a,a]),...cabine().map(a=>['c:'+a,a]),...pbs().map(k=>[k,PB[k][0]])].forEach(([k,l])=>S.yn[k]||m.push(l+' : OUI ou NON'));
+  pbs().forEach(k=>{if(S.yn[k]=='oui'&&!(S.txt[k]||'').trim())m.push(PB[k][0]+' : préciser le problème')});
+  if(!V.divers&&!(S.txt.chalet||'').trim())m.push('Matériel emprunté dans le chalet : à remplir, ou écrire « Rien »');
+  if(!V.roles)roles().forEach(([k,l])=>{if(!(S.crew[k]||'').trim())m.push(l+' : nom');if(!S.sig[k])m.push(l+' : signature')});
+  return m;
+}
+const nomDe=k=>(S.crew[k]||'').trim()||(V.roles?S.by.trim():'');
+const mailOk=a=>/^[^\s@?&,;]+@[^\s@?&,;]+\.[^\s@?&,;]+$/.test(a.trim());
+const dest=()=>[...new Set([S.pat,S.plus,S.to].filter(mailOk).map(a=>a.trim()))];
+const mac=(a,b='')=>S.macaron&&!V.nom.includes(S.macaron)?a+S.macaron+b:'';
+const rep=k=>(S.yn[k]||'à compléter').toUpperCase();
+function texte(img){
+  const L=['FICHE INVENTAIRE','',`Véhicule : ${V.nom}${mac(' (macaron ',')')}`,`Date : ${frDate()}`,`Action : ${S.action||'non renseignée'}`,`Nombre de personnes sensibilisées : ${S.nb.trim()||'À COMPLÉTER'}`,`Fiche remplie par : ${S.by||'non renseigné'}`];
+  const p=k=>L.push(`- ${PB[k][0]} : ${rep(k)}${S.yn[k]=='oui'?'\n  Détail : '+((S.txt[k]||'').trim()||'À COMPLÉTER'):''}`);
+  if(V.armement.length){L.push('','ARMEMENT PERMANENT');V.armement.forEach(a=>L.push(`- ${a} : ${rep('a:'+a)}`));p('pbArm')}
+  if(V.divers){L.push('','DIVERS');V.divers.forEach(a=>L.push(`- ${a} : ${rep('d:'+a)}`))}else L.push('',"MATÉRIEL EMPRUNTÉ DANS LE CHALET POUR L'ACTION",(S.txt.chalet||'').trim()||'À COMPLÉTER');p('pbMat');
+  L.push('','CABINE DE CONDUITE');cabine().forEach((a,i)=>{L.push(`- ${a} : ${rep('c:'+a)}`);if(!i){const k=kmFait();L.push(`- Kilomètres au départ : ${kmT(S.kmD)}`,`- Kilomètres au retour : ${kmT(S.kmR)}${k>=0&&k!=null?` (${k} km parcourus)`:''}`,`- Niveau carburant : ${S.fuel==null?'':'■'.repeat(S.fuel)+'□'.repeat(8-S.fuel)+' '}${fuelT()}`)}});pbs().filter(k=>k=='pbCar'||k=='pbTec').forEach(p);
+  if(S.marks.length&&img)L.push('','DÉGÂTS SUR LE SCHÉMA',"Voir l'image jointe (X : choc/casse, O : rayure/éraflure)");else if(S.marks.length){L.push('','DÉGÂTS SUR LE SCHÉMA');Object.entries(VUES).forEach(([k,l])=>{const x=S.marks.filter(m=>m.v==k&&m.t=='X').length,o=S.marks.filter(m=>m.v==k&&m.t=='O').length;if(x+o)L.push(`- ${l} : ${[x&&x+' choc/casse',o&&o+' rayure/éraflure'].filter(Boolean).join(', ')}`)})}
+  if(S.car.length+S.photos.length)L.push('',img?'PHOTOS JOINTES':'PHOTOS (dans le PDF de la fiche)',...[S.car.length&&`- Carrosserie : ${S.car.length}`,S.photos.length&&`- Problème technique : ${S.photos.length}`].filter(Boolean));
+  if(S.desc)L.push('','DESCRIPTION DU PROBLÈME',S.desc);if(S.obs)L.push('','OBSERVATIONS',S.obs);
+  L.push('',V.roles?'CONDUCTEUR':'INTERVENANTS');roles().forEach(([k,l])=>L.push(`- ${l} : ${nomDe(k)||'-'}${S.sig[k]?' (signé sur la fiche)':''}`));
+  return L.join('\n');
+}
+const sujet=()=>`Fiche inventaire ${V.nom}${mac(' ')} du ${frDate()} - ${S.by}`;
+const fichier=()=>sujet().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\//g,'-').replace(/[^\w .-]/g,'').trim()+'.pdf';
+// Points à montrer en premier à l'encadrement : problèmes déclarés, réponses NON, marques sur le schéma
+function resume(){
+  const pts=[],vides=[],voir=(p,a)=>{const v=S.yn[p+a];if(!v)vides.push(a);else if(v=='non'&&a!='Complément en carburant')pts.push(a+' : NON')};
+  pbs().forEach(k=>{if(S.yn[k]=='oui')pts.push(PB[k][0].replace(' constaté','').replace(' rencontré','')+' : '+((S.txt[k]||'').trim()||'détail à compléter'));else if(!S.yn[k])vides.push(PB[k][0])});
+  if(S.marks.length)pts.push(`Carrosserie : ${S.marks.length} marque${S.marks.length>1?'s':''} sur le schéma`);
+  V.armement.forEach(a=>voir('a:',a));(V.divers||[]).forEach(a=>voir('d:',a));cabine().forEach(a=>voir('c:',a));
+  return{pts,vides:vides.length};
+}
+function makePdf(){
+  const d=new jspdf.jsPDF({unit:'mm',format:'a4'}),t=s=>String(s).replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/…/g,'...').replace(/[–—−]/g,'-').replace(/œ/g,'oe').replace(/Œ/g,'OE').replace(/[^\n\x20-\xff]/g,'');
+  const X=14,W=182,BAS=283,ROUGE=[178,30,36],VERT=[34,120,70],ORANGE=[176,98,0],GRIS=[105,105,110],NOIR=[28,28,32],TRAIT=[222,222,226];let y=0;
+  const f=(b,s=9.5,c=NOIR)=>{d.setFont('helvetica',b?'bold':'normal');d.setFontSize(s);d.setTextColor(...c)};
+  const fill=c=>d.setFillColor(...c),trait=yy=>{d.setDrawColor(...TRAIT);d.setLineWidth(.2);d.line(X,yy,X+W,yy)};
+  const page=()=>{d.addPage();fill(ROUGE);d.rect(0,0,210,3,'F');y=9},need=h=>{if(y+h>BAS)page()};
+  const lignes=(s,w,b,z)=>{f(b,z);return d.splitTextToSize(t(s),w)};
+  const titre=(s,h=20)=>{need(h+10);y+=4;fill(ROUGE);d.rect(X,y,1.6,5.6,'F');f(1,11.5);d.text(t(s),X+4,y+4.3);y+=7.2;trait(y);y+=1};
+  const COUL={bien:[VERT,[226,242,232]],mal:[ROUGE,[251,228,228]],vide:[ORANGE,[253,240,218]],neutre:[GRIS,[238,238,241]]};
+  const pastille=(s,k,xd,yy)=>{f(1,8,COUL[k][0]);const w=d.getTextWidth(t(s))+5;fill(COUL[k][1]);d.roundedRect(xd-w,yy,w,5,2.5,2.5,'F');d.text(t(s),xd-w/2,yy+3.5,{align:'center'});return w};
+  // Réponses OUI / NON sur deux colonnes
+  const grille=l=>{for(let i=0;i<l.length;i+=2){
+    const duo=l.slice(i,i+2).map(q=>({...q,a:lignes(q.l,q.n?58:62,0,9.5),b:q.n?lignes(q.n,58,0,7.5):[]})),h=Math.max(...duo.map(q=>q.a.length*4.2+q.b.length*3.1+3.4));need(h);
+    duo.forEach((q,n)=>{const x=X+n*94;f(0,9.5);d.text(q.a,x+1,y+4.4);if(q.b.length){f(0,7.5,GRIS);d.text(q.b,x+1,y+4.2+q.a.length*4.2)}
+      const v=S.yn[q.k];pastille(v?rep(q.k):'À COMPLÉTER',!v?'vide':q.neutre?'neutre':(v=='non')!=!!q.pb?'mal':'bien',x+88,y+1)});y+=h;trait(y)}};
+  const bloc=(l,s)=>{if(l){need(10);f(1,9,GRIS);d.text(t(l),X+1,y+4.2);y+=5}lignes(s,W-2,0,9.5).forEach(r=>{need(5);f(0,9.5);d.text(r,X+1,y+4);y+=4.5});y+=1.5};
+  const probs=ks=>grille(ks.map(k=>({k,l:PB[k][0],pb:1})));   // le détail est dans le résumé en haut
+  // En-tête
+  fill(ROUGE);d.rect(0,0,210,27,'F');f(1,9.5,[255,220,120]);d.text('FICHE INVENTAIRE',X,9);f(1,20,[255,255,255]);d.text(t(V.nom+mac(' ')),X,19.5);f(1,13);d.setTextColor(255,255,255);d.text(frDate(),X+W,18.5,{align:'right'});
+  y=31;const km=kmFait(),cases=[['Fiche remplie par',S.by.trim()||'À COMPLÉTER'],['Personnes sensibilisées',S.nb.trim()||'À COMPLÉTER'],['Distance',km==null?'À COMPLÉTER':km<0?'À VÉRIFIER':kmT(String(km))],['Carburant',S.fuel==null?'À COMPLÉTER':S.fuel+'/8']];
+  cases.forEach(([l,v],i)=>{const w=43.25,x=X+i*(w+3);fill([245,245,247]);d.roundedRect(x,y,w,15,1.5,1.5,'F');f(0,8,GRIS);d.text(t(l),x+3,y+5);let z=12;f(1,z,/^À /.test(v)?ORANGE:NOIR);while(z>7&&d.getTextWidth(t(v))>w-6)d.setFontSize(z-=.5);d.text(d.splitTextToSize(t(v),w-6)[0],x+3,y+11.5)});y+=18;
+  bloc('Action',S.action.trim()||'non renseignée');y+=1.5;
+  // Résumé
+  {const{pts,vides}=resume(),k=pts.length?'mal':vides?'vide':'bien',L=pts.flatMap(p=>lignes('- '+p,W-10,0,9.5));
+    if(vides)L.push(`${vides} réponse${vides>1?'s':''} non renseignée${vides>1?'s':''}`);
+    const h=8+L.length*4.5+(L.length?1:0);need(h);fill(COUL[k][1]);d.roundedRect(X,y,W,h,1.5,1.5,'F');fill(COUL[k][0]);d.rect(X,y,1.6,h,'F');
+    f(1,10.5,COUL[k][0]);d.text(t(pts.length?`${pts.length} point${pts.length>1?'s':''} à signaler`:vides?'Fiche incomplète':'Aucun problème signalé'),X+5,y+5.5);f(0,9.5);L.forEach((r,i)=>d.text(t(r),X+5,y+10.5+i*4.5));y+=h}
+  if(V.armement.length){titre('Armement permanent');grille(V.armement.map(a=>({k:'a:'+a,l:a,n:V.notes?.[a]})));probs(['pbArm'])}
+  if(V.divers){titre('Divers');grille(V.divers.map(a=>({k:'d:'+a,l:a})))}
+  else{titre("Matériel emprunté dans le chalet pour l'action");bloc('',(S.txt.chalet||'').trim()||'À COMPLÉTER');trait(y)}
+  probs(['pbMat']);
+  titre('Cabine de conduite',30);
+  f(0,9.5);d.text(t('Kilomètres au départ'),X+1,y+4.6);d.text(t('Kilomètres au retour'),X+95,y+4.6);f(1);d.text(t(kmT(S.kmD)),X+88,y+4.6,{align:'right'});d.text(t(kmT(S.kmR)),X+W,y+4.6,{align:'right'});y+=7;trait(y);
+  f(0,9.5);d.text('Niveau carburant',X+1,y+5.4);
+  for(let i=0;i<8;i++){fill(S.fuel!=null&&i<S.fuel?(S.fuel<=2?ROUGE:VERT):[232,232,236]);d.rect(X+50+i*9,y+2,8.2,4.6,'F')}
+  f(1,9.5,S.fuel==null?ORANGE:NOIR);d.text(t(fuelT()),X+W,y+5.4,{align:'right'});y+=8.6;trait(y);
+  grille(cabine().map(a=>({k:'c:'+a,l:a,neutre:a=='Complément en carburant'})));probs(pbs().filter(k=>k=='pbCar'||k=='pbTec'));
+  // Carrosserie : le schéma prend la place libre, en gardant observations et signatures sur la même page
+  const txts=[['Description du problème',S.desc],['Observations',S.obs]].filter(x=>x[1].trim()),hTxt=txts.length?13+txts.reduce((n,x)=>n+6.5+lignes(x[1],W-2,0,9.5).length*4.5,0):0,sh=26,sch=SCHEMAS[id];
+  if(sch){let bh=(BAS-y-hTxt-sh-13-29)/2;if(bh<15){page();bh=(BAS-y-hTxt-sh-13-29)/2}bh=Math.max(15,Math.min(46,bh));titre('État de la carrosserie',2*bh+16);
+    f(0,8.5,GRIS);d.text(t('X : choc / casse     O : rayure / éraflure'),X+W,y-3.4,{align:'right'});
+    const box=(k,x,yy,w,h)=>{const s=sch[k],z=Math.min(w/s.w,h/s.h),iw=s.w*z,ih=s.h*z,ix=x+(w-iw)/2,iy=yy+5+(h-ih)/2;f(0,8.5,GRIS);d.text(t(VUES[k]),x+w/2,yy+3,{align:'center'});d.addImage(s.src,'JPEG',ix,iy,iw,ih);S.marks.filter(m=>m.v==k).forEach(m=>{f(1,15,[208,2,27]);d.text(m.t,ix+m.x*iw,iy+m.y*ih+1.9,{align:'center'})})};
+    y+=1.5;box('face',X,y,58,bh);box('cond',X+60,y,122,bh);y+=bh+6;box('arr',X,y,58,bh);box('chef',X+60,y,122,bh);y+=bh+6}
+  if(txts.length){titre('Description et observations',8);txts.forEach(([l,s])=>bloc(l,s.trim()))}
+  titre(V.roles?'Nom et signature':'Intervenants',sh);y+=1.5;
+  roles().forEach(([k,l],i)=>{const w=58.6,x=X+i*(w+3.1);d.setDrawColor(...TRAIT);d.setLineWidth(.3);d.roundedRect(x,y,w,sh-3,1.5,1.5,'S');f(0,8,GRIS);d.text(t(l),x+3,y+4.5);f(1,9.5);d.text(d.splitTextToSize(t(nomDe(k)||'-'),w-6)[0],x+3,y+9);if(S.sig[k]){const p=d.getImageProperties(S.sig[k]),z=Math.min((w-6)/p.width,(sh-14.5)/p.height);d.addImage(S.sig[k],'PNG',x+3,y+10.5,p.width*z,p.height*z)}});y+=sh;
+  if(S.car.length+S.photos.length){page();
+    [['Photos de la carrosserie',S.car],['Photos du problème technique',S.photos]].forEach(([nomP,l])=>{for(let i=0;i<l.length;i+=2){
+      const im=l.slice(i,i+2).map(ph=>{const q=d.getImageProperties(ph),z=Math.min(88/q.width,105/q.height);return[ph,q.width*z,q.height*z]}),h=Math.max(...im.map(x=>x[2]));
+      if(!i){titre(nomP,h+4);y+=2}else need(h+4);im.forEach(([ph,w,hh],n)=>d.addImage(ph,'JPEG',X+n*94,y,w,hh));y+=h+4}})}
+  const n=d.getNumberOfPages();for(let i=1;i<=n;i++){d.setPage(i);f(0,8,GRIS);d.text(t(sujet()),X,291);d.text(`Page ${i} / ${n}`,X+W,291,{align:'right'})}
+  return d;
+}
+// Image du schéma avec les marques, comme à l'écran
+function schemaImage(){
+  const c=document.createElement('canvas'),g=c.getContext('2d'),W=1400;c.width=W;c.height=1120;
+  g.fillStyle='#fff';g.fillRect(0,0,W,c.height);g.fillStyle='#ffe100';g.fillRect(0,0,W,80);
+  g.fillStyle='#1b1614';g.textAlign='center';g.textBaseline='middle';g.font='700 38px Arial';g.fillText(`${V.nom}${mac(' ')} - ${frDate()}`,W/2,42);
+  const box=(k,x,y,w,h)=>{const im=$('form').querySelector(`[data-view=${k}] img`),q=SCHEMAS[id][k],z=Math.min(w/q.w,h/q.h),iw=q.w*z,ih=q.h*z,ix=x+(w-iw)/2,iy=y+44+(h-ih)/2;
+    g.fillStyle='#1b1614';g.font='700 28px Arial';g.fillText(VUES[k],x+w/2,y+18);g.drawImage(im,ix,iy,iw,ih);
+    S.marks.filter(m=>m.v==k).forEach(m=>{g.font='700 46px Arial';g.lineWidth=8;g.strokeStyle='#fff';g.fillStyle='#d0021b';const a=ix+m.x*iw,b=iy+m.y*ih;g.strokeText(m.t,a,b);g.fillText(m.t,a,b)})};
+  box('face',20,100,440,400);box('cond',480,100,900,400);box('arr',20,570,440,400);box('chef',480,570,900,400);
+  g.fillStyle='#d0021b';g.font='700 30px Arial';g.fillText('X : choc / casse          O : rayure / éraflure',W/2,1070);
+  return c.toDataURL('image/jpeg',.85);
+}
+const enFichier=(u,n)=>{const b=atob(u.split(',')[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new File([a],n,{type:'image/jpeg'})};
+function pieces(){
+  const f=[];if(S.marks.length)f.push(enFichier(schemaImage(),'schema-degats.jpg'));
+  S.car.forEach((u,i)=>f.push(enFichier(u,`carrosserie-${i+1}.jpg`)));S.photos.forEach((u,i)=>f.push(enFichier(u,`probleme-technique-${i+1}.jpg`)));
+  return[new File([makePdf().output('blob')],fichier(),{type:'application/pdf'}),...f];
+}
+let dl=null;const hosted=!!window.claude;
+if(hosted)window.claude.use?.('downloads').then(x=>{dl=x;if($('pdf'))$('pdf').hidden=!x}).catch(()=>{});
+const ERREURS={code:"Code d'accès incorrect.",bloque:'Trop de codes incorrects. Réessayez dans 15 minutes.',adresse:'Une adresse mail est refusée. Vérifiez les adresses.',quota:"Le nombre de mails du jour est atteint. Utilisez « Autres façons d'envoyer ».",configuration:"Le service d'envoi n'est pas encore configuré."};
+async function envoyer(b,say){
+  const code=$('code').value.trim();if(!code){$('code').focus();return say("Écrivez le code d'accès des animateurs.")}
+  const fiche=S,to=dest();envoiId||=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);
+  b.disabled=true;say('Envoi en cours, gardez la page ouverte...');
+  const stop=new AbortController(),t=setTimeout(()=>stop.abort(),90000);let q=null;
+  try{
+    const b64=u=>u.split(',')[1],images=[];
+    if(S.marks.length)images.push({nom:'schema-degats.jpg',apres:'DÉGÂTS SUR LE SCHÉMA',data:b64(schemaImage())});
+    S.car.forEach((u,i)=>images.push({nom:`carrosserie-${i+1}.jpg`,apres:S.marks.length?'DÉGÂTS SUR LE SCHÉMA':'CABINE DE CONDUITE',data:b64(u)}));
+    S.photos.forEach((u,i)=>images.push({nom:`probleme-technique-${i+1}.jpg`,apres:'CABINE DE CONDUITE',data:b64(u)}));
+    // Corps en texte simple : Google Apps Script ne répond pas aux requêtes CORS préalables
+    const x=await fetch(SERVICE,{method:'POST',signal:stop.signal,body:JSON.stringify({code,id:envoiId,to,objet:sujet(),texte:texte(true),images,pdf:{nom:fichier(),data:b64(makePdf().output('datauristring'))}})});
+    q=await x.json();
+  }catch{}
+  clearTimeout(t);b.disabled=false;if(S!==fiche)return;
+  if(q?.ok){me.code=code;envoyee();say('Fiche envoyée à '+to.join(', ')+'. La prochaine fiche sera vide.')}
+  else{if(q?.erreur=='code'){delete me.code;store.set('moi',me)}
+    say(q?ERREURS[q.erreur]||"Le service d'envoi a eu un problème. Réessayez.":"Pas de confirmation reçue. Vérifiez votre connexion et touchez de nouveau Envoyer : la fiche ne partira pas en double.");if(q?.erreur!='code')$('autres').open=true}
+}
+let envoiId='';
+const direct=!!SERVICE&&!window.claude;
+function review(){
+  document.title=sujet();   // certaines messageries prennent le titre de la page comme objet
+  const m=missing();$('miss').hidden=!m.length;$('miss').innerHTML='<b>Points à compléter</b><ul>'+m.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>';
+  $('txt').textContent=texte();document.querySelectorAll('.toshow').forEach(e=>e.textContent=dest().join(', ')||'à compléter');
+  const ok=S.by.trim()&&dest().length;$('mail').hidden=!ok;
+  if(ok)$('mail').href='mailto:'+dest().map(a=>encodeURIComponent(a).replace('%40','@')).join(',')+'?subject='+encodeURIComponent(sujet())+'&body='+encodeURIComponent(texte().replace(/\n/g,'\r\n'));else $('mail').removeAttribute('href');
+  let can=false;try{can=!hosted&&navigator.canShare?.({files:[new File(['x'],'a.pdf',{type:'application/pdf'}),new File(['x'],'a.jpg',{type:'image/jpeg'})]})}catch{}
+  $('avec').hidden=!can||!ok;$('share').hidden=!can||!ok;$('autres').open=!direct&&!can;if(direct){$('auto').hidden=!ok;$('code').value=me.code||''}$('pdf').hidden=hosted&&!dl;
+  $('msg').textContent=ok?'':"Il faut le nom de la personne et au moins une adresse mail pour préparer le mail.";
+  $('review').hidden=false;$('review').scrollIntoView({block:'start'});
+}
+$('form').addEventListener('change',async e=>{const k=e.target.dataset.list;if(!k)return;const fiche=S,l=[...e.target.files];e.target.value='';let rate=0;
+  for(const f of l){if(fiche[k].length>=PHOTOS[k].max)break;try{fiche[k].push(await reduire(f))}catch{rate++}}
+  if(S!==fiche)return;if(k=='photos'&&S.photos.length)S.yn.pbTec='oui';if(k=='car'&&S.car.length)S.yn.pbCar='oui';paint();photos();changed();if(rate)$('phs-'+k).insertAdjacentHTML('beforeend',"<p>Une photo n'a pas pu être lue. Essayez en JPEG ou PNG.</p>")});
+$('form').addEventListener('submit',e=>e.preventDefault());
+$('form').addEventListener('input',e=>{if(e.target.id=='code')return;const d=e.target.dataset,v=e.target.value;if(d.f){S[d.f]=v;if(d.f=='kmD'||d.f=='kmR')kmPaint()}else if(d.txt)S.txt[d.txt]=v;else if(d.crew)S.crew[d.crew]=v;changed()});
+$('form').addEventListener('click',async e=>{
+  const p=e.target.closest('.pad');
+  if(p){const b=p.getBoundingClientRect(),x=(e.clientX-b.left)/b.width,y=(e.clientY-b.top)/b.height;
+    const i=S.marks.findIndex(m=>m.v==p.dataset.view&&Math.hypot((m.x-x)*b.width,(m.y-y)*b.height)<18);
+    if(i>=0)S.marks.splice(i,1);else{S.marks.push({v:p.dataset.view,x:+x.toFixed(4),y:+y.toFixed(4),t:tool});S.yn.pbCar='oui'}
+    paint();return changed()}
+  const b=e.target.closest('button,a');if(!b)return;const d=b.dataset,say=s=>$('msg').textContent=s;
+  if(d.yn){if(S.yn[d.yn]==d.x)delete S.yn[d.yn];else S.yn[d.yn]=d.x;paint();changed()}
+  else if(d.fuel){const i=+d.fuel;S.fuel=i==9?8:S.fuel===i-1?i:i-1;paint();changed()}
+  else if(d.ph){S[d.list].splice(+d.ph,1);photos();changed()}
+  else if(d.tool){tool=d.tool;paint()}
+  else if(d.clr){delete S.sig[d.clr];const c=$('form').querySelector(`[data-sig=${d.clr}]`);c.getContext('2d').clearRect(0,0,c.width,c.height);changed()}
+  else if(b.id=='undo'){S.marks.pop();paint();changed()}
+  else if(b.id=='check')review();
+  else if(b.id=='mail')say("Dans votre messagerie, relisez puis appuyez sur Envoyer : la fiche part seulement à ce moment-là. La prochaine fiche sera vide."),envoyee();
+  else if(b.id=='copy'){try{await navigator.clipboard.writeText(texte());say('Texte copié.')}catch{say('Copie refusée : sélectionnez le texte ci-dessus à la main.')}}
+  else if(b.id=='envoi')envoyer(b,say);
+  else if(b.id=='copyobj'){try{await navigator.clipboard.writeText(sujet());say('Objet copié.')}catch{say('Copie refusée. Objet : '+sujet())}}
+  else if(b.id=='copyto'){try{await navigator.clipboard.writeText(dest().join(', '));say('Adresses copiées.')}catch{say('Copie refusée. Adresses : '+dest().join(', '))}}
+  else if(b.id=='share'||b.id=='pdf'){
+    try{const doc=b.id=='pdf'?makePdf():null;
+      if(b.id=='share'){navigator.clipboard?.writeText(dest().join(', ')).catch(()=>{});await navigator.share({files:pieces(),title:sujet(),text:texte(true)});say('Fiche transmise à votre messagerie. Pensez à coller les adresses et à appuyer sur Envoyer. La prochaine fiche sera vide.');envoyee()}
+      else if(dl){await dl.save({filename:fichier(),data:doc.output('blob')});say('PDF enregistré.')}
+      else{doc.save(fichier());say('PDF enregistré dans les téléchargements.')}
+    }catch(x){say(x?.name=='AbortError'?'':"Le PDF n'a pas pu être créé ou transmis. Utilisez le mail ou la copie du texte.")}}
+  else if(b.id=='reprend')reprendre();
+  else if(b.id=='new')$('newok').hidden=!$('newok').hidden;
+  else if(b.id=='newok'){envoiId='';S=blank();save();draw();scrollTo(0,0)}
+});
+function go(st){
+  const h=location.hash.slice(1);id=Object.hasOwn(VEHICULES,h)?h:null;
+  $('form').hidden=!id;$('list').hidden=!!id;$('back').hidden=!id;
+  $('title').textContent=id?VEHICULES[id].nom:'Inventaire véhicule GFCI';
+  $('sub').textContent=id?'Fiche inventaire et mouvements de matériels':'Fiche à renseigner pour toute action citoyenne. Choisissez votre véhicule.';
+  document.title='Inventaire véhicule GFCI';
+  if(id){V=VEHICULES[id];ranger();if(finie(st?.S))st=null;S=Object.assign(blank(),st?.id==id?st.S:store.get('fiche-'+id));if(st?.id==id){const g=store.get('fiche-'+id);S.car=g?.car||[];S.photos=g?.photos||[]}{const g=st?.id==id?st.S:store.get('fiche-'+id);const def=PATRICIA+'|'+EN_PLUS;if(g&&g.patDef!==def){S.pat=PATRICIA;S.plus=EN_PLUS;S.patDef=def}}delete S.park;delete S.txt.park;S.macaron||=V.macaron||'';draw();const p=store.get('prec-'+id);$('prec').hidden=!p||!!store.get('fiche-'+id);if(p)$('precq').textContent=`Fiche précédente : ${(p.date||p.jour||'').split('-').reverse().join('/')}${p.by?' - '+p.by:''}${p.envoye?'':' (pas envoyée)'}`}else $('form').innerHTML='';
+  scrollTo(0,0);
+}
+$('list').onclick=e=>{const b=e.target.closest('button');if(b)location.hash=b.dataset.v};
+$('back').onclick=()=>{location.hash='accueil'};
+addEventListener('hashchange',()=>go());
+// Page restée ouverte : au retour, nouvelle fiche si on a changé de jour ou si l'envoi date de plus de 10 minutes
+addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'&&id&&store.get('fiche-'+id)&&(S.jour!==today()||S.envoye&&Date.now()-S.envoye>6e5))go()});
+if(window.claude?.hot?.ready)window.claude.hot.ready(go);else go(window.claude?.hot?.data);
+}
+</script></body></html>
