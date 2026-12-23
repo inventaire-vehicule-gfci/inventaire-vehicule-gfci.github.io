@@ -173,7 +173,7 @@ function draw(){
   <div id="review" hidden><div id="miss"></div><details><summary>Relire la fiche</summary><pre id="txt"></pre></details>
   ${direct?`<div id="auto"><label for="code">Code d'accès des animateurs</label><input id="code" type="password" autocomplete="off" placeholder="Demandé une seule fois sur ce téléphone">
   <button type="button" id="envoi" class="main big">Envoyer la fiche</button><p class="hint">Part directement, avec les images, à <b class="toshow"></b>.</p></div>`:''}
-  <div id="avec">${direct?'':`<button type="button" id="share" class="main big">Envoyer la fiche</button><p class="hint">Choisissez votre messagerie, puis <b>collez les adresses</b> dans « À » : elles sont déjà copiées. Le texte et les images sont joints.</p>`}</div>
+  <div id="avec">${direct?'':`<button type="button" id="share" class="main big">Envoyer la fiche</button><p class="hint">Choisissez votre messagerie, puis <b>collez les adresses</b> dans « À » : elles sont déjà copiées. Le PDF et les images sont joints.</p>`}</div>
   ${window.claude?`<a class="btn main big" href="${EN_LIGNE}#${id}">Ouvrir la vraie application</a><p class="hint">Vous êtes dans la version de test de Claude, qui ne peut pas envoyer avec les images. Le bouton « Envoyer la fiche » est dans la vraie application ; la fiche sera à remplir là-bas.</p>`:''}
   <details id="autres"><summary>Un problème ? Autres façons d'envoyer</summary>
   <div class="tools"><a class="btn" id="mail">Mail sans images</a>${direct?'<button type="button" id="share">Passer par ma messagerie</button>':''}<button type="button" id="pdf">Enregistrer le PDF</button><button type="button" id="copy">Copier le texte</button><button type="button" id="copyto">Copier les adresses</button><button type="button" id="copyobj">Copier l'objet</button></div>
@@ -235,14 +235,17 @@ const mailOk=a=>/^[^\s@?&,;]+@[^\s@?&,;]+\.[^\s@?&,;]+$/.test(a.trim());
 const dest=()=>[...new Set([S.pat,S.plus,S.to].filter(mailOk).map(a=>a.trim()))];
 const mac=(a,b='')=>S.macaron&&!V.nom.includes(S.macaron)?a+S.macaron+b:'';
 const rep=k=>(S.yn[k]||'à compléter').toUpperCase();
-function texte(img){
+// Mail avec le PDF joint : une ligne suffit, tout le détail est dans le PDF
+const court=()=>sujet()+'\n\nLa fiche complète est dans le PDF joint.';
+// Texte complet : relecture, copie et mail sans pièce jointe
+function texte(){
   const L=['FICHE INVENTAIRE','',`Véhicule : ${V.nom}${mac(' (macaron ',')')}`,`Date : ${frDate()}`,`Action : ${S.action||'non renseignée'}`,`Nombre de personnes sensibilisées : ${S.nb.trim()||'À COMPLÉTER'}`,`Fiche remplie par : ${S.by||'non renseigné'}`];
   const p=k=>L.push(`- ${PB[k][0]} : ${rep(k)}${S.yn[k]=='oui'?'\n  Détail : '+((S.txt[k]||'').trim()||'À COMPLÉTER'):''}`);
   if(V.armement.length){L.push('','ARMEMENT PERMANENT');V.armement.forEach(a=>L.push(`- ${a} : ${rep('a:'+a)}`));p('pbArm')}
   if(V.divers){L.push('','DIVERS');V.divers.forEach(a=>L.push(`- ${a} : ${rep('d:'+a)}`))}else L.push('',"MATÉRIEL EMPRUNTÉ DANS LE CHALET POUR L'ACTION",(S.txt.chalet||'').trim()||'À COMPLÉTER');p('pbMat');
   L.push('','CABINE DE CONDUITE');cabine().forEach((a,i)=>{L.push(`- ${a} : ${rep('c:'+a)}`);if(!i){const k=kmFait();L.push(`- Kilomètres au départ : ${kmT(S.kmD)}`,`- Kilomètres au retour : ${kmT(S.kmR)}${k>=0&&k!=null?` (${k} km parcourus)`:''}`,`- Niveau carburant : ${S.fuel==null?'':'■'.repeat(S.fuel)+'□'.repeat(8-S.fuel)+' '}${fuelT()}`)}});pbs().filter(k=>k=='pbCar'||k=='pbTec').forEach(p);
-  if(S.marks.length&&img)L.push('','DÉGÂTS SUR LE SCHÉMA',"Voir l'image jointe (X : choc/casse, O : rayure/éraflure)");else if(S.marks.length){L.push('','DÉGÂTS SUR LE SCHÉMA');Object.entries(VUES).forEach(([k,l])=>{const x=S.marks.filter(m=>m.v==k&&m.t=='X').length,o=S.marks.filter(m=>m.v==k&&m.t=='O').length;if(x+o)L.push(`- ${l} : ${[x&&x+' choc/casse',o&&o+' rayure/éraflure'].filter(Boolean).join(', ')}`)})}
-  if(S.car.length+S.photos.length)L.push('',img?'PHOTOS JOINTES':'PHOTOS (dans le PDF de la fiche)',...[S.car.length&&`- Carrosserie : ${S.car.length}`,S.photos.length&&`- Problème technique : ${S.photos.length}`].filter(Boolean));
+  if(S.marks.length){L.push('','DÉGÂTS SUR LE SCHÉMA');Object.entries(VUES).forEach(([k,l])=>{const x=S.marks.filter(m=>m.v==k&&m.t=='X').length,o=S.marks.filter(m=>m.v==k&&m.t=='O').length;if(x+o)L.push(`- ${l} : ${[x&&x+' choc/casse',o&&o+' rayure/éraflure'].filter(Boolean).join(', ')}`)})}
+  if(S.car.length+S.photos.length)L.push('','PHOTOS (dans le PDF de la fiche)',...[S.car.length&&`- Carrosserie : ${S.car.length}`,S.photos.length&&`- Problème technique : ${S.photos.length}`].filter(Boolean));
   if(S.desc)L.push('','DESCRIPTION DU PROBLÈME',S.desc);if(S.obs)L.push('','OBSERVATIONS',S.obs);
   L.push('',V.roles?'CONDUCTEUR':'INTERVENANTS');roles().forEach(([k,l])=>L.push(`- ${l} : ${nomDe(k)||'-'}${S.sig[k]?' (signé sur la fiche)':''}`));
   return L.join('\n');
@@ -342,7 +345,7 @@ async function envoyer(b,say){
     S.car.forEach((u,i)=>images.push({nom:`carrosserie-${i+1}.jpg`,apres:S.marks.length?'DÉGÂTS SUR LE SCHÉMA':'CABINE DE CONDUITE',data:b64(u)}));
     S.photos.forEach((u,i)=>images.push({nom:`probleme-technique-${i+1}.jpg`,apres:'CABINE DE CONDUITE',data:b64(u)}));
     // Corps en texte simple : Google Apps Script ne répond pas aux requêtes CORS préalables
-    const x=await fetch(SERVICE,{method:'POST',signal:stop.signal,body:JSON.stringify({code,id:envoiId,to,objet:sujet(),texte:texte(true),images,pdf:{nom:fichier(),data:b64(makePdf().output('datauristring'))}})});
+    const x=await fetch(SERVICE,{method:'POST',signal:stop.signal,body:JSON.stringify({code,id:envoiId,to,objet:sujet(),texte:court(),images,pdf:{nom:fichier(),data:b64(makePdf().output('datauristring'))}})});
     q=await x.json();
   }catch{}
   clearTimeout(t);b.disabled=false;if(S!==fiche)return;
@@ -389,7 +392,7 @@ $('form').addEventListener('click',async e=>{
   else if(b.id=='copyto'){try{await navigator.clipboard.writeText(dest().join(', '));say('Adresses copiées.')}catch{say('Copie refusée. Adresses : '+dest().join(', '))}}
   else if(b.id=='share'||b.id=='pdf'){
     try{const doc=b.id=='pdf'?makePdf():null;
-      if(b.id=='share'){navigator.clipboard?.writeText(dest().join(', ')).catch(()=>{});await navigator.share({files:pieces(),title:sujet(),text:texte(true)});say('Fiche transmise à votre messagerie. Pensez à coller les adresses et à appuyer sur Envoyer. La prochaine fiche sera vide.');envoyee()}
+      if(b.id=='share'){navigator.clipboard?.writeText(dest().join(', ')).catch(()=>{});await navigator.share({files:pieces(),title:sujet(),text:court()});say('Fiche transmise à votre messagerie. Pensez à coller les adresses et à appuyer sur Envoyer. La prochaine fiche sera vide.');envoyee()}
       else if(dl){await dl.save({filename:fichier(),data:doc.output('blob')});say('PDF enregistré.')}
       else{doc.save(fichier());say('PDF enregistré dans les téléchargements.')}
     }catch(x){say(x?.name=='AbortError'?'':"Le PDF n'a pas pu être créé ou transmis. Utilisez le mail ou la copie du texte.")}}
