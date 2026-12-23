@@ -84,7 +84,7 @@ canvas{display:block;width:100%;height:110px;background:#fff;border:2px dashed #
 #miss{border:2px solid var(--redt);border-radius:6px;padding:12px 16px;margin-top:14px}
 #miss ul{margin:6px 0 0;padding-left:20px}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font:500 15px/1.5 Barlow,sans-serif;border:2px solid var(--line);border-radius:6px;padding:14px;margin:14px 0}
-#rappel{margin-top:18px;padding:14px 16px;border:3px solid #c4161c;border-radius:8px;background:#ffe100;color:#1b1614}#rappel h3{margin:0 0 8px;font-size:22px;color:inherit}#rappel ol,#rappel ul{margin:0;padding-left:20px}#rappel li{margin:6px 0;overflow-wrap:anywhere}#r-obj{display:block;margin-top:6px;padding:9px 11px;background:#fff;border-radius:6px;user-select:all;-webkit-user-select:all}
+#rappel{margin:18px 0 0;padding:12px 16px;border:3px solid #c4161c;border-radius:8px;background:#ffe100;color:#1b1614;font-weight:700;font-size:19px}
 .big{width:100%;min-height:58px;font-size:19px;margin-top:16px}
 details{margin-top:16px;border-top:1px solid var(--line)}summary{padding:13px 0;font-weight:600;cursor:pointer}
 #msg{font-weight:600;min-height:24px;margin:12px 0}
@@ -179,10 +179,8 @@ function draw(){
   <div id="review" hidden><div id="miss"></div><details><summary>Relire la fiche</summary><pre id="txt"></pre></details>
   ${direct?`<div id="auto"><label for="code">Code d'accès des animateurs</label><input id="code" type="password" autocomplete="off" placeholder="Demandé une seule fois sur ce téléphone">
   <button type="button" id="envoi" class="main big">Envoyer la fiche</button><p class="hint">Part directement, avec les images, à <b class="toshow"></b>.</p></div>`:''}
-  <div id="avec">${direct?'':`<div id="rappel"><h3>À faire dans le mail avant de l'envoyer</h3><ol>
-  <li><b>Destinataires (« À ») :</b> collez les adresses, elles sont copiées automatiquement.<ul><li>Patricia : <b id="r-pat"></b></li><li>Responsable de l'action : <b id="r-to"></b></li></ul></li>
-  <li><b>Objet du mail :</b> pensez à le compléter avec le macaron du véhicule, la date et le nom du conducteur :<strong id="r-obj"></strong></li></ol></div>
-  <button type="button" id="share" class="main big">Envoyer la fiche</button><p class="hint">Choisissez votre messagerie. Le PDF et les images sont joints.</p>`}</div>
+  <div id="avec">${direct?'':`<p id="rappel">Dans le mail, remplissez «&nbsp;À&nbsp;» et «&nbsp;Objet&nbsp;».</p>
+  <button type="button" id="share" class="main big">Envoyer la fiche</button>`}</div>
   ${window.claude?`<a class="btn main big" href="${EN_LIGNE}#${id}">Ouvrir la vraie application</a><p class="hint">Vous êtes dans la version de test de Claude, qui ne peut pas envoyer avec les images. Le bouton « Envoyer la fiche » est dans la vraie application ; la fiche sera à remplir là-bas.</p>`:''}
   <details id="autres"><summary>Un problème ? Autres façons d'envoyer</summary>
   <div class="tools"><a class="btn" id="mail">Mail sans images</a>${direct?'<button type="button" id="share">Passer par ma messagerie</button>':''}<button type="button" id="pdf">Enregistrer le PDF</button><button type="button" id="copy">Copier le texte</button><button type="button" id="copyto">Copier les adresses</button><button type="button" id="copyobj">Copier l'objet</button></div>
@@ -245,8 +243,9 @@ const mailOk=a=>/^[^\s@?&,;]+@[^\s@?&,;]+\.[^\s@?&,;]+$/.test(a.trim());
 const dest=()=>[...new Set([S.pat,S.plus,S.to].filter(mailOk).map(a=>a.trim()))];
 const mac=(a,b='')=>S.macaron&&!V.nom.includes(S.macaron)?a+S.macaron+b:'';
 const rep=k=>(S.yn[k]||'à compléter').toUpperCase();
-// Mail avec le PDF joint : seulement les destinataires, tout le détail est dans le PDF
-const court=()=>['FICHE INVENTAIRE','',...[S.pat,S.to].filter(mailOk).map(a=>a.trim())].join('\n');
+// Mail avec le PDF joint. guide : consignes pour l'envoi depuis le téléphone, qui ne remplit ni « À » ni l'objet
+const court=guide=>{const a=v=>mailOk(v)?v.trim():'à compléter',m=[`Mail de Patricia : ${a(S.pat)}`,`Mail du responsable : ${a(S.to)}`];
+  return(guide?['FICHE INVENTAIRE','','1. Collez les adresses dans « À »',...m,'','2. Écrivez dans « Objet »',sujet()]:['FICHE INVENTAIRE','',...m]).join('\n')};
 // Texte complet : relecture, copie et mail sans pièce jointe
 function texte(){
   const L=['FICHE INVENTAIRE','',`Véhicule : ${V.nom}${mac(' (macaron ',')')}`,`Date : ${frDate()}`,`Action : ${S.action||'non renseignée'}`,`Nombre de personnes sensibilisées : ${S.nb.trim()||'À COMPLÉTER'}`,`Fiche remplie par : ${S.by||'non renseigné'}`];
@@ -368,7 +367,7 @@ function review(){
   document.title=sujet();   // certaines messageries prennent le titre de la page comme objet
   const m=missing();$('miss').hidden=!m.length;$('miss').innerHTML='<b>Points à compléter</b><ul>'+m.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>';
   $('txt').textContent=texte();document.querySelectorAll('.toshow').forEach(e=>e.textContent=dest().join(', ')||'à compléter');
-  const ok=S.by.trim()&&dest().length&&!chaletVide();if(!direct){$('r-pat').textContent=mailOk(S.pat)?S.pat.trim():'à compléter';$('r-to').textContent=mailOk(S.to)?S.to.trim():'à compléter';$('r-obj').textContent=sujet()}$('mail').hidden=!ok;
+  const ok=S.by.trim()&&dest().length&&!chaletVide();$('mail').hidden=!ok;
   if(ok)$('mail').href='mailto:'+dest().map(a=>encodeURIComponent(a).replace('%40','@')).join(',')+'?subject='+encodeURIComponent(sujet())+'&body='+encodeURIComponent(texte().replace(/\n/g,'\r\n'));else $('mail').removeAttribute('href');
   let can=false;try{can=!hosted&&navigator.canShare?.({files:[new File(['x'],'a.pdf',{type:'application/pdf'}),new File(['x'],'a.jpg',{type:'image/jpeg'})]})}catch{}
   $('avec').hidden=!can||!ok;$('share').hidden=!can||!ok;$('autres').open=!direct&&!can;if(direct){$('auto').hidden=!ok;$('code').value=me.code||''}$('pdf').hidden=hosted&&!dl;
@@ -401,7 +400,7 @@ $('form').addEventListener('click',async e=>{
   else if(b.id=='copyto'){try{await navigator.clipboard.writeText(dest().join(', '));say('Adresses copiées.')}catch{say('Copie refusée. Adresses : '+dest().join(', '))}}
   else if(b.id=='share'||b.id=='pdf'){
     try{const doc=b.id=='pdf'?makePdf():null;
-      if(b.id=='share'){navigator.clipboard?.writeText(dest().join(', ')).catch(()=>{});await navigator.share({files:pieces(),title:sujet(),text:court()});say('Fiche transmise à votre messagerie. Pensez à coller les adresses, à compléter l\'objet et à appuyer sur Envoyer. La prochaine fiche sera vide.');envoyee()}
+      if(b.id=='share'){navigator.clipboard?.writeText(dest().join(', ')).catch(()=>{});await navigator.share({files:pieces(),title:sujet(),text:court(true)});say('Fiche transmise à votre messagerie. Remplissez « À » et « Objet », puis envoyez. La prochaine fiche sera vide.');envoyee()}
       else if(dl){await dl.save({filename:fichier(),data:doc.output('blob')});say('PDF enregistré.')}
       else{doc.save(fichier());say('PDF enregistré dans les téléchargements.')}
     }catch(x){say(x?.name=='AbortError'?'':"Le PDF n'a pas pu être créé ou transmis. Utilisez le mail ou la copie du texte.")}}
