@@ -8,7 +8,7 @@
 const CODE = 'A-CHANGER';
 
 const MAX_DESTINATAIRES = 4;
-const MAX_IMAGES = 10;
+const MAX_IMAGES = 13;
 
 function doPost(e) {
   try {
@@ -69,21 +69,11 @@ function envoyer(d) {
   }
 }
 
-// Chaque image est placée juste sous la partie qui la concerne.
+// Texte du mail, puis les images les unes sous les autres.
 function enHtml(texte, images) {
-  const reste = images.map((im, i) => ({ i: i, apres: String(im.apres || '') }));
-  const img = x => '<p><img src="cid:img' + x.i + '" style="max-width:100%;width:560px;height:auto" alt=""></p>';
-  const blocs = texte.split('\n\n').map(b => {
-    const lignes = b.split('\n').map(echapper);
-    const titre = b.split('\n')[0];
-    if (titre.length > 3 && titre === titre.toUpperCase()) lignes[0] = '<b>' + lignes[0] + '</b>';
-    let h = '<p>' + lignes.join('<br>') + '</p>';
-    for (let n = 0; n < reste.length; n++) {
-      if (reste[n].apres && titre === reste[n].apres) { h += img(reste[n]); reste.splice(n--, 1); }
-    }
-    return h;
-  });
-  return '<div style="font:15px/1.5 Arial,sans-serif">' + blocs.join('') + reste.map(img).join('') + '</div>';
+  const blocs = texte.split('\n\n').map(b => '<p>' + b.split('\n').map(echapper).join('<br>') + '</p>');
+  const vues = images.map((im, i) => '<p><img src="cid:img' + i + '" style="max-width:100%;width:560px;height:auto" alt=""></p>');
+  return '<div style="font:15px/1.5 Arial,sans-serif">' + blocs.join('') + vues.join('') + '</div>';
 }
 
 function echapper(s) {
